@@ -1,0 +1,161 @@
+{% extends "auth_base.html" %}
+{% block title %}Create Account - Job Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-md-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="text-center mb-4">
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3 py-2 fw-bold mb-3 shadow-sm">Join Our Network</span>
+                <h2 class="fw-bold">Create Your Account</h2>
+                <p class="text-muted">Choose your role and get started in seconds.</p>
+            </div>
+            
+            <div class="card border-0 shadow-lg rounded-4 bg-white">
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            {% for field in form %}
+                            <div class="col-{% if field.name == 'is_employer' or field.name == 'is_job_seeker' %}6{% else %}12{% endif %}">
+                                {% if field.name == 'is_employer' or field.name == 'is_job_seeker' %}
+                                    <div class="card h-100 border-2 rounded-4 text-center p-3 role-selection overflow-hidden position-relative shadow-sm py-4">
+                                        <div class="form-check d-flex justify-content-center flex-column align-items-center m-0 p-0">
+                                            <div class="role-icon-bg mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; transition: all 0.3s ease;">
+                                                <i class="{% if field.name == 'is_employer' %}fas fa-building{% else %}fas fa-user-graduate{% endif %} fs-3"></i>
+                                            </div>
+                                            <!-- Hide actual checkbox but let it be clickable via label -->
+                                            <div style="opacity: 0.01; position: absolute; z-index: -1;">
+                                                {{ field }}
+                                            </div>
+                                            <label class="form-check-label fw-bold mt-2 d-block stretched-link fs-5" for="{{ field.id_for_label }}">
+                                                {% if field.name == 'is_employer' %}Employer{% else %}Job Seeker{% endif %}
+                                            </label>
+                                            <small class="text-muted px-2 mt-2">{% if field.name == 'is_employer' %}I want to hire talent{% else %}I am looking for a job{% endif %}</small>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <label class="form-label fw-bold small text-muted text-uppercase tracking-wide" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}
+                                        <div class="form-text small text-muted mt-1"><i class="fas fa-info-circle me-1"></i> {{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small mt-1 fw-bold"><i class="fas fa-exclamation-triangle me-1"></i> {{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <hr class="my-5 text-muted border-1 opacity-25">
+                        
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary-gradient btn-lg rounded-pill fw-bold shadow-sm py-3">Create Account <i class="fas fa-arrow-right ms-2 pulse"></i></button>
+                        </div>
+                        
+                        <div class="text-center text-muted small pt-2 fw-bold">
+                            Already have an account? <a href="{% url 'login' %}" class="fw-bold text-primary text-decoration-none">Sign In instead</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tracking-wide {
+    letter-spacing: 0.1em;
+}
+.role-selection {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    background-color: var(--surface);
+    border-color: var(--border-light);
+}
+.role-selection .role-icon-bg {
+    background-color: var(--surface-alt);
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+}
+.role-selection:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+}
+
+.role-selection.active-role-employer {
+    border-color: var(--primary) !important;
+    background-color: rgba(79, 70, 229, 0.05);
+}
+.role-selection.active-role-employer .role-icon-bg {
+    background-color: var(--primary);
+    color: white;
+}
+
+.role-selection.active-role-seeker {
+    border-color: var(--secondary) !important;
+    background-color: rgba(16, 185, 129, 0.05);
+}
+.role-selection.active-role-seeker .role-icon-bg {
+    background-color: var(--secondary);
+    color: white;
+}
+
+@keyframes pulse-anim {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+.btn-primary-gradient:hover .pulse {
+    animation: pulse-anim 1s infinite;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const isEmployer = document.getElementById('id_is_employer');
+    const isJobSeeker = document.getElementById('id_is_job_seeker');
+    
+    // Add bootstrap classes to form fields inside {{ field }}
+    const inputs = document.querySelectorAll('.col-12 input[type="text"], .col-12 input[type="password"], .col-12 input[type="email"]');
+    inputs.forEach(input => {
+        input.classList.add('form-control', 'form-control-lg', 'bg-light');
+    });
+
+    if (isEmployer && isJobSeeker) {
+        
+        function updateRoles() {
+            const empCard = isEmployer.closest('.role-selection');
+            const seekCard = isJobSeeker.closest('.role-selection');
+            
+            if(isEmployer.checked) {
+                empCard.classList.add('active-role-employer');
+                seekCard.classList.remove('active-role-seeker');
+            } else {
+                empCard.classList.remove('active-role-employer');
+            }
+            
+            if(isJobSeeker.checked) {
+                seekCard.classList.add('active-role-seeker');
+                empCard.classList.remove('active-role-employer');
+            } else {
+                seekCard.classList.remove('active-role-seeker');
+            }
+        }
+        
+        isEmployer.addEventListener('change', function() {
+            if(this.checked) isJobSeeker.checked = false;
+            updateRoles();
+        });
+        
+        isJobSeeker.addEventListener('change', function() {
+            if(this.checked) isEmployer.checked = false;
+            updateRoles();
+        });
+        
+        // Init state
+        updateRoles();
+    }
+});
+</script>
+{% endblock %}

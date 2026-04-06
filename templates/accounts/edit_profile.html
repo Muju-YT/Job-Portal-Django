@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile - Job Portal{% endblock %}
+
+{% block content %}
+<div class="bg-light py-4 border-bottom position-relative">
+    <div class="container position-relative z-1">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'candidate_dashboard' %}" class="btn btn-light rounded-circle shadow-sm me-3 border"><i class="fas fa-arrow-left text-muted"></i></a>
+            <div>
+                <h3 class="fw-bold mb-0">Edit Profile</h3>
+                <p class="mb-0 text-muted small">Update your personal information and resume</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5 my-md-2">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            {% for field in form %}
+                                <div class="col-12">
+                                    <label class="form-label fw-bold small text-muted text-uppercase tracking-wide">{{ field.label }}</label>
+                                    
+                                    {% if field.name == 'profile_picture' or field.name == 'resume' %}
+                                        <div class="bg-light p-3 rounded-4 border" style="border-style: dashed !important;">
+                                            {{ field }}
+                                        </div>
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
+                                    
+                                    {% if field.help_text %}
+                                        <div class="text-muted small mt-1"><i class="fas fa-info-circle me-1"></i> {{ field.help_text }}</div>
+                                    {% endif %}
+                                    {% for error in field.errors %}
+                                        <div class="text-danger small fw-bold mt-1"><i class="fas fa-exclamation-triangle me-1"></i> {{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <hr class="my-5 text-muted border-1 opacity-25">
+                        
+                        <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
+                            <a href="{% url 'candidate_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4 fw-bold shadow-sm">Cancel</a>
+                            <button type="submit" class="btn btn-primary-gradient rounded-pill fw-bold px-5 py-2 shadow-sm">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tracking-wide {
+    letter-spacing: 0.1em;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('input[type="text"], input[type="email"], textarea');
+    inputs.forEach(input => {
+        input.classList.add('form-control', 'bg-light', 'border-0', 'shadow-sm', 'p-3');
+        // If textarea, add some rows
+        if(input.tagName.toLowerCase() === 'textarea') {
+            input.setAttribute('rows', '5');
+        }
+    });
+
+    const fileInputs = document.querySelectorAll('input[type="file"]');
+    fileInputs.forEach(input => {
+        input.classList.add('form-control', 'bg-white', 'shadow-sm', 'p-2');
+    });
+});
+</script>
+{% endblock %}

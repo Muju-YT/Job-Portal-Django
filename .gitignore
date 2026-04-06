@@ -1,0 +1,25 @@
+# Environments
+venv/
+env/
+.env
+.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database
+db.sqlite3
+
+# Media and Static Files
+media/
+staticfiles/
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+*.swp
+*.sqlite3

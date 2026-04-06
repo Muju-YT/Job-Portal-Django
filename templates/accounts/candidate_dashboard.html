@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard - Job Portal{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary), #8B5CF6);">
+    <div class="container position-relative z-1">
+        <h2 class="fw-bold mb-0">My Dashboard</h2>
+        <p class="mb-0 text-white-50">Manage your profile, resume, and track your applications.</p>
+    </div>
+</div>
+
+<div class="container py-5 my-md-2">
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 text-center overflow-hidden bg-white mb-4 position-sticky" style="top: 100px;">
+                <div class="bg-light" style="height: 100px; border-bottom: 1px solid var(--border-light);"></div>
+                <div class="card-body px-4 pb-4">
+                    <div style="margin-top: -60px;">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="Profile Picture" class="rounded-circle img-thumbnail shadow-sm mb-3 bg-white" style="width: 120px; height: 120px; object-fit: cover; border-width: 4px;">
+                        {% else %}
+                            <div class="bg-white rounded-circle d-flex align-items-center justify-content-center border shadow-sm mx-auto mb-3 text-secondary" style="width: 120px; height: 120px; font-size: 3rem; border-width: 4px !important;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted small fw-bold mb-4">{{ user.email }}</p>
+                    
+                    <div class="d-grid gap-3">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary-gradient rounded-pill shadow-sm fw-bold py-2"><i class="fas fa-user-edit me-2"></i> Edit Profile</a>
+                        {% if user.profile.resume %}
+                            <a href="{{ user.profile.resume.url }}" target="_blank" class="btn btn-outline-secondary rounded-pill fw-bold py-2 shadow-sm"><i class="fas fa-file-pdf me-2 text-danger"></i> View My Resume</a>
+                        {% else %}
+                            <a href="{% url 'edit_profile' %}" class="btn btn-outline-secondary rounded-pill fw-bold py-2 shadow-sm"><i class="fas fa-upload me-2"></i> Upload Resume</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <h4 class="fw-bold mb-4">Application Statistics</h4>
+            <div class="row g-3 mb-5">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-2 h-100 hover-elevate">
+                        <div class="card-body text-center">
+                            <div class="bg-white bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 50px; height: 50px;">
+                                <i class="fas fa-paper-plane fa-lg"></i>
+                            </div>
+                            <h2 class="display-5 fw-bold mb-0">{{ total_applied }}</h2>
+                            <h6 class="text-white-50 text-uppercase tracking-wide small fw-bold mt-2">Total Applied</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-success text-white p-2 h-100 hover-elevate">
+                        <div class="card-body text-center">
+                            <div class="bg-white bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 50px; height: 50px;">
+                                <i class="fas fa-star fa-lg"></i>
+                            </div>
+                            <h2 class="display-5 fw-bold mb-0">{{ shortlisted }}</h2>
+                            <h6 class="text-white-50 text-uppercase tracking-wide small fw-bold mt-2">Shortlisted</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-danger text-white p-2 h-100 hover-elevate">
+                        <div class="card-body text-center">
+                            <div class="bg-white bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm" style="width: 50px; height: 50px;">
+                                <i class="fas fa-times-circle fa-lg"></i>
+                            </div>
+                            <h2 class="display-5 fw-bold mb-0">{{ rejected }}</h2>
+                            <h6 class="text-white-50 text-uppercase tracking-wide small fw-bold mt-2">Rejected</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0">Recent Applications</h4>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3">Find More Jobs</a>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for app in applications %}
+                        <div class="list-group-item p-4 p-md-4 py-md-4 hover-elevate border-bottom" style="transition: all 0.2s;">
+                            <div class="row align-items-center text-center text-md-start">
+                                <div class="col-md-7 mb-3 mb-md-0">
+                                    <div class="d-flex flex-column flex-md-row align-items-center">
+                                        {% if app.job.company.logo %}
+                                            <img src="{{ app.job.company.logo.url }}" class="rounded shadow-sm border p-1 bg-white mb-3 mb-md-0 me-md-3" style="width: 50px; height: 50px; object-fit: contain;">
+                                        {% else %}
+                                            <div class="bg-light rounded shadow-sm border border-light d-flex align-items-center justify-content-center text-primary mb-3 mb-md-0 me-md-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                                <i class="far fa-building"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h5 class="fw-bold mb-1"><a href="{% url 'job_detail' app.job.id %}" class="text-decoration-none text-dark">{{ app.job.title }}</a></h5>
+                                            <p class="text-muted small fw-bold mb-0"><i class="far fa-building text-secondary me-1"></i>{{ app.job.company.name }} &bull; <i class="far fa-clock text-primary mx-1"></i>{{ app.applied_at|date:"M d, Y" }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-5 text-md-end">
+                                    {% if app.status == 'Pending' %}
+                                        <span class="badge bg-secondary rounded-pill px-4 py-2 fs-6 shadow-sm"><i class="fas fa-spinner fa-spin me-1"></i> Under Review</span>
+                                    {% elif app.status == 'Shortlisted' or app.status == 'Accepted' %}
+                                        <span class="badge bg-success rounded-pill px-4 py-2 fs-6 shadow-sm"><i class="fas fa-check-circle me-1"></i> {{ app.status }}</span>
+                                    {% elif app.status == 'Rejected' %}
+                                        <span class="badge bg-danger rounded-pill px-4 py-2 fs-6 shadow-sm"><i class="fas fa-times-circle me-1"></i> {{ app.status }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="fas fa-file-inbox display-4 text-muted opacity-25 mb-3"></i>
+                            <h5 class="fw-bold text-dark">No Applications Found</h5>
+                            <p class="mb-4">You haven't applied to any jobs yet. Let's get started!</p>
+                            <a href="{% url 'home' %}" class="btn btn-primary-gradient rounded-pill fw-bold shadow-sm px-4 py-2">Browse Job Feed</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.tracking-wide {
+    letter-spacing: 0.1em;
+}
+</style>
+{% endblock %}

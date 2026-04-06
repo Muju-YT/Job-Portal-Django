@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} - Job Portal{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary), #8B5CF6);">
+    <!-- Decorative background elements -->
+    <div class="position-absolute rounded-circle bg-white" style="width: 300px; height: 300px; top: -100px; right: -50px; opacity: 0.1; z-index: 0;"></div>
+    <div class="position-absolute rounded-circle bg-white" style="width: 150px; height: 150px; bottom: -50px; left: 10%; opacity: 0.1; z-index: 0;"></div>
+    
+    <div class="container position-relative pt-4 pb-4" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="badge bg-white text-primary rounded-pill px-3 py-2 fw-bold shadow-sm">{{ job.job_type }}</span>
+                    <span class="text-white-50 small fw-bold"><i class="far fa-clock me-1"></i> Posted {{ job.created_at|timesince }} ago</span>
+                </div>
+                <h1 class="display-4 fw-bold mb-3">{{ job.title }}</h1>
+                <div class="d-flex align-items-center mt-3">
+                    {% if job.company.logo %}
+                        <img src="{{ job.company.logo.url }}" class="rounded shadow-sm bg-white p-1 me-3" style="width: 60px; height: 60px; object-fit: contain;">
+                    {% else %}
+                        <div class="bg-white text-primary rounded d-flex align-items-center justify-content-center shadow-sm me-3" style="width: 60px; height: 60px; font-size: 2rem;">
+                            <i class="far fa-building"></i>
+                        </div>
+                    {% endif %}
+                    <p class="lead mb-0 text-white fw-bold">{{ job.company.name }} <span class="mx-2">&bull;</span> <i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}</p>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                {% if user.is_authenticated %}
+                    {% if user.is_employer and user.company == job.company %}
+                        <a href="{% url 'manage_job' job.id %}" class="btn btn-light text-primary btn-lg rounded-pill fw-bold px-5 shadow"><i class="fas fa-cog me-2"></i> Manage Job</a>
+                    {% elif user.is_job_seeker %}
+                        {% if has_applied %}
+                            <button class="btn btn-success btn-lg rounded-pill fw-bold px-5 shadow" disabled><i class="fas fa-check-circle me-2"></i>Already Applied</button>
+                        {% else %}
+                            <form method="POST" action="{% url 'apply_job' job.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-light text-primary btn-lg rounded-pill fw-bold px-5 shadow pulse-btn">Apply Now <i class="fas fa-arrow-right ms-2 pulse"></i></button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-light text-primary btn-lg rounded-pill fw-bold px-5 shadow">Login to Apply</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-5">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+                <div class="card-body p-4 p-md-5">
+                    <h4 class="fw-bold border-bottom pb-3 mb-4 d-flex align-items-center"><i class="fas fa-align-left text-primary me-2"></i> Job Description</h4>
+                    <div class="text-muted mb-5 text-break lh-lg fs-6">
+                        {{ job.description|linebreaks }}
+                    </div>
+                    
+                    <h4 class="fw-bold border-bottom pb-3 mb-4 d-flex align-items-center"><i class="fas fa-list-check text-primary me-2"></i> Requirements</h4>
+                    <div class="text-muted text-break lh-lg fs-6">
+                        {{ job.requirements|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4 bg-light overflow-hidden">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Job Overview</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;"><i class="fas fa-calendar-alt"></i></div>
+                            <div><small class="text-muted d-block fw-bold text-uppercase tracking-wide" style="font-size: 10px;">Posted Date</small><span class="fw-bold">{{ job.created_at|date:"M d, Y" }}</span></div>
+                        </li>
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;"><i class="fas fa-map-marker-alt"></i></div>
+                            <div><small class="text-muted d-block fw-bold text-uppercase tracking-wide" style="font-size: 10px;">Location</small><span class="fw-bold">{{ job.location }}</span></div>
+                        </li>
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;"><i class="fas fa-money-bill-wave"></i></div>
+                            <div><small class="text-muted d-block fw-bold text-uppercase tracking-wide" style="font-size: 10px;">Salary Range</small><span class="fw-bold">{{ job.salary_range }}</span></div>
+                        </li>
+                        <li class="mb-0 d-flex align-items-start">
+                            <div class="bg-white rounded-circle p-2 me-3 shadow-sm text-primary d-flex align-items-center justify-content-center" style="width:40px;height:40px;"><i class="fas fa-clock"></i></div>
+                            <div><small class="text-muted d-block fw-bold text-uppercase tracking-wide" style="font-size: 10px;">Deadline</small><span class="fw-bold text-danger">{{ job.deadline|date:"M d, Y" }}</span></div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm rounded-4 text-center p-4">
+                <div class="pb-3 border-bottom mb-3">
+                    <h5 class="fw-bold mb-0">About the Company</h5>
+                </div>
+                <div class="mb-3">
+                    {% if job.company.logo %}
+                        <img src="{{ job.company.logo.url }}" class="img-fluid rounded-circle shadow-sm border p-1" style="width: 90px; height: 90px; object-fit: contain;" alt="{{ job.company.name }} logo">
+                    {% else %}
+                        <div class="bg-light shadow-sm border border-light rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 90px; height: 90px;">
+                            <i class="far fa-building text-primary fs-1"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold mb-2">{{ job.company.name }}</h5>
+                <p class="text-muted small mb-4">{{ job.company.description|truncatewords:20 }}</p>
+                {% if job.company.website %}
+                    <a href="{{ job.company.website }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold">Visit Website <i class="fas fa-external-link-alt ms-1"></i></a>
+                {% endif %}
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center mt-4 px-2 text-muted small fw-bold">
+                <span>Share this job</span>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-muted hover-primary fs-5"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" class="text-muted hover-primary fs-5"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-muted hover-primary fs-5"><i class="fas fa-envelope"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.tracking-wide {
+    letter-spacing: 0.1em;
+}
+@keyframes pulse-anim {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+.pulse-btn:hover .pulse {
+    animation: pulse-anim 1s infinite;
+}
+</style>
+{% endblock %}

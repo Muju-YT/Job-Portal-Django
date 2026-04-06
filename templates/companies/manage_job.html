@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Manage Job - Job Portal{% endblock %}
+
+{% block content %}
+<div class="bg-primary text-white py-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, var(--primary), #8B5CF6);">
+    <div class="container position-relative z-1">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div class="d-flex align-items-center mb-3 mb-md-0">
+                <a href="{% url 'employer_dashboard' %}" class="btn btn-white bg-white text-primary rounded-circle shadow-sm me-3 border-0 d-flex align-items-center justify-content-center" style="width:40px; height:40px;"><i class="fas fa-arrow-left"></i></a>
+                <div>
+                    <h3 class="fw-bold mb-0 text-white">{{ job.title }}</h3>
+                    <p class="mb-0 text-white-50 small"><i class="fas fa-map-marker-alt me-1"></i>{{ job.location }} &bull; Posted {{ job.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'edit_job' job.id %}" class="btn btn-light bg-white text-dark rounded-pill fw-bold px-4 shadow-sm"><i class="fas fa-edit me-1"></i> Edit Details</a>
+                <a href="{% url 'job_detail' job.id %}" target="_blank" class="btn btn-outline-light rounded-pill fw-bold px-4"><i class="fas fa-external-link-alt me-1"></i> View Live</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5 my-md-2">
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-3 text-center h-100">
+                <div class="card-body">
+                    <h1 class="display-4 fw-bold text-primary mb-0">{{ applications.count }}</h1>
+                    <p class="text-muted text-uppercase tracking-wide small fw-bold mt-2 mb-0">Total Applicants</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Applicant List</h4>
+    </div>
+    
+    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 border-white">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="py-3 px-4 text-uppercase text-muted small fw-bold tracking-wide border-0">Candidate</th>
+                        <th class="py-3 px-4 text-uppercase text-muted small fw-bold tracking-wide border-0">Applied Date</th>
+                        <th class="py-3 px-4 text-uppercase text-muted small fw-bold tracking-wide border-0">Resume</th>
+                        <th class="py-3 px-4 text-uppercase text-muted small fw-bold tracking-wide border-0">Status</th>
+                        <th class="py-3 px-4 text-uppercase text-muted small fw-bold tracking-wide border-0 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for app in applications %}
+                    <tr>
+                        <td class="p-4">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if app.applicant.profile.profile_picture %}
+                                    <img src="{{ app.applicant.profile.profile_picture.url }}" class="rounded-circle shadow-sm object-fit-cover" width="45" height="45">
+                                {% else %}
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:45px; height:45px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <p class="fw-bold mb-0 text-dark">{{ app.applicant.get_full_name|default:app.applicant.username }}</p>
+                                    <p class="text-muted small mb-0">{{ app.applicant.email }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 text-muted fw-bold small">{{ app.applied_at|date:"M d, Y" }}</td>
+                        <td class="p-4">
+                            {% if app.applicant.profile.resume %}
+                                <a href="{{ app.applicant.profile.resume.url }}" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold"><i class="fas fa-file-pdf me-1"></i> View</a>
+                            {% else %}
+                                <span class="text-muted small">No resume</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-4">
+                            {% if app.status == 'Pending' %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2"><i class="fas fa-spinner fa-spin me-1"></i> Pending</span>
+                            {% elif app.status == 'Shortlisted' or app.status == 'Accepted' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2"><i class="fas fa-check-circle me-1"></i> {{ app.status }}</span>
+                            {% elif app.status == 'Rejected' %}
+                                <span class="badge bg-danger rounded-pill px-3 py-2"><i class="fas fa-times-circle me-1"></i> Rejected</span>
+                            {% endif %}
+                        </td>
+                        <td class="p-4 text-end">
+                            <form method="POST" action="{% url 'update_application_status' app.id %}" class="d-inline d-flex justify-content-end">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm bg-light border-0 shadow-sm rounded-pill fw-bold text-muted w-auto px-4 py-2" onchange="this.form.submit()">
+                                    <option value="Pending" {% if app.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Shortlisted" {% if app.status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+                                    <option value="Accepted" {% if app.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                    <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="fas fa-inbox display-4 text-muted opacity-25 mb-3"></i>
+                            <h5 class="fw-bold text-dark">No Applications Yet</h5>
+                            <p class="text-muted">You haven't received any applicants for this position yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<style>
+.tracking-wide {
+    letter-spacing: 0.1em;
+}
+</style>
+{% endblock %}

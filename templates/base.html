@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Django Job Portal{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light navbar-glass sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <img src="{% static 'images/logo.png' %}" alt="JobPortal Logo" height="40" class="d-inline-block align-text-top rounded">
+            </a>
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if '/jobs/' in request.path %}active{% endif %}" href="{% url 'job_list' %}">Browse Jobs</a>
+                    </li>
+                    
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown ms-lg-3">
+                            <a class="nav-link dropdown-toggle btn btn-light px-3 py-2 rounded-pill d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                {% if user.is_job_seeker and user.profile.profile_picture %}
+                                    <img src="{{ user.profile.profile_picture.url }}" class="rounded-circle shadow-sm" width="28" height="28" style="object-fit:cover;">
+                                {% elif user.is_employer and user.company.logo %}
+                                    <img src="{{ user.company.logo.url }}" class="rounded-circle shadow-sm" width="28" height="28" style="object-fit:cover;">
+                                {% else %}
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:12px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="fw-bold text-dark">{{ user.username|truncatechars:10 }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                                {% if user.is_employer %}
+                                    <li><a class="dropdown-item py-2 dropdown-hover" href="{% url 'employer_dashboard' %}"><i class="fas fa-chart-line me-2 text-muted"></i>Dashboard</a></li>
+                                    <li><a class="dropdown-item py-2 dropdown-hover" href="{% url 'post_job' %}"><i class="fas fa-plus-circle me-2 text-primary"></i>Post a Job</a></li>
+                                {% elif user.is_job_seeker %}
+                                    <li><a class="dropdown-item py-2 dropdown-hover" href="{% url 'candidate_dashboard' %}"><i class="fas fa-chart-pie me-2 text-muted"></i>Dashboard</a></li>
+                                    <li><a class="dropdown-item py-2 dropdown-hover" href="{% url 'edit_profile' %}"><i class="fas fa-user-edit me-2 text-muted"></i>Edit Profile</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{% url 'logout' %}" class="m-0 p-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item py-2 text-danger dropdown-hover"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item ms-lg-2">
+                            <a class="nav-link text-dark fw-bold" href="{% url 'login' %}">Sign In</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary-gradient px-4 rounded-pill" href="{% url 'register' %}">Get Started</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow-1">
+        {% if messages %}
+        <div class="container mt-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 rounded-4" role="alert">
+                {% if message.tags == 'success' %}<i class="fas fa-check-circle me-2"></i>{% endif %}
+                {% if message.tags == 'error' or message.tags == 'danger' %}<i class="fas fa-exclamation-triangle me-2"></i>{% endif %}
+                {% if message.tags == 'warning' %}<i class="fas fa-exclamation-circle me-2"></i>{% endif %}
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-5 mt-auto border-top border-secondary">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Column 1: Brand Section -->
+                <div class="col-lg-3 col-md-6">
+                    <a class="navbar-brand d-inline-block mb-3 bg-white px-2 py-1 rounded" href="{% url 'home' %}">
+                        <img src="{% static 'images/logo.png' %}" alt="JobPortal Logo" height="40" class="d-inline-block align-text-top rounded">
+                    </a>
+                    <p class="small text-light-50 pe-md-3">
+                        JobPortal is a modern web application that connects talented job seekers with the right employers and opportunities.
+                    </p>
+                </div>
+                
+                <!-- Column 2: Quick Links -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-4 fw-bold">Quick Links</h5>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-3"><a href="{% url 'home' %}" class="text-light-50 text-decoration-none footer-link-hover"><i class="fas fa-angle-right me-2 text-primary"></i>Home</a></li>
+                        <li class="mb-3"><a href="{% url 'job_list' %}" class="text-light-50 text-decoration-none footer-link-hover"><i class="fas fa-angle-right me-2 text-primary"></i>Browse Jobs</a></li>
+                        <li class="mb-3"><a href="{% url 'post_job' %}" class="text-light-50 text-decoration-none footer-link-hover"><i class="fas fa-angle-right me-2 text-primary"></i>Post a Job</a></li>
+                        <li class="mb-3"><a href="{% url 'login' %}" class="text-light-50 text-decoration-none footer-link-hover"><i class="fas fa-angle-right me-2 text-primary"></i>Login</a></li>
+                        <li class="mb-2"><a href="{% url 'register' %}" class="text-light-50 text-decoration-none footer-link-hover"><i class="fas fa-angle-right me-2 text-primary"></i>Register</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Column 3: Contact Information -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-4 fw-bold">Contact Info</h5>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-4 d-flex align-items-start">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3 mt-1" style="width: 32px; height: 32px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bold text-white mb-1">Developer</span>
+                                <span class="text-light-50">Muzammil</span>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3 mt-1" style="width: 32px; height: 32px;">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <span class="d-block fw-bold text-white mb-1">Email</span>
+                                <a href="mailto:muzammmil00056@gmail.com" class="text-light-50 text-decoration-none footer-link-hover">muzammmil00056@gmail.com</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Column 4: Social Media Links -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-4 fw-bold">Follow Me</h5>
+                    <p class="small text-light-50 mb-3">Connect with me on social media for updates and projects.</p>
+                    <div class="d-flex gap-2">
+                        <a href="https://www.instagram.com/muju_6383/" target="_blank" class="btn btn-outline-secondary text-light btn-sm rounded-circle d-flex align-items-center justify-content-center social-icon-btn" style="width: 40px; height: 40px;"><i class="fab fa-instagram fs-5"></i></a>
+                        <a href="https://github.com/Muju-YT" target="_blank" class="btn btn-outline-secondary text-light btn-sm rounded-circle d-flex align-items-center justify-content-center social-icon-btn" style="width: 40px; height: 40px;"><i class="fab fa-github fs-5"></i></a>
+                        <a href="https://x.com/Muzammil16383" target="_blank" class="btn btn-outline-secondary text-light btn-sm rounded-circle d-flex align-items-center justify-content-center social-icon-btn" style="width: 40px; height: 40px;"><i class="fab fa-twitter fs-5"></i></a>
+                        <a href="https://www.linkedin.com/in/mujimil-s-86185024a/" target="_blank" class="btn btn-outline-secondary text-light btn-sm rounded-circle d-flex align-items-center justify-content-center social-icon-btn" style="width: 40px; height: 40px;"><i class="fab fa-linkedin-in fs-5"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="border-secondary mt-5 mb-4">
+            
+            <div class="row align-items-center">
+                <div class="col-12 text-center">
+                    <p class="mb-0 small text-light-50">
+                        &copy; 2026 JobPortal Web Application | Developed by <span class="fw-bold text-white">Muzammil</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+    /* Footer Custom Styles */
+    .text-light-50 {
+        color: rgba(255, 255, 255, 0.6) !important;
+    }
+    .footer-link-hover {
+        transition: all 0.3s ease;
+    }
+    .footer-link-hover:hover {
+        color: #fff !important;
+        padding-left: 6px;
+    }
+    .social-icon-btn {
+        transition: all 0.3s ease;
+    }
+    .social-icon-btn:hover {
+        background-color: var(--bs-primary) !important;
+        border-color: var(--bs-primary) !important;
+        color: #fff !important;
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    </style>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
